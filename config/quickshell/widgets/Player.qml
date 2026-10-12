@@ -817,7 +817,7 @@ Item {
     Process {
         id: seekProc
         property real seekSecs: 0
-        command: ["playerctl", "position", String(Math.round(seekSecs))]
+        command: ["playerctl", "--player=spotify", "position", String(Math.round(seekSecs))]
         running: false
     }
 

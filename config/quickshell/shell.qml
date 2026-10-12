@@ -38,7 +38,7 @@ ShellRoot {
 
     Process {
         id: playerctlMeta
-        command: ["playerctl","metadata","--format",
+        command: ["playerctl","--player=spotify","metadata","--format",
                   "{{title}}|{{artist}}|{{mpris:artUrl}}|{{status}}|{{position}}|{{mpris:length}}"]
         running: false
         stdout: SplitParser {
@@ -55,9 +55,9 @@ ShellRoot {
             }
         }
     }
-    Process { id: pcPlay; command: ["playerctl","play-pause"]; running: false }
-    Process { id: pcNext; command: ["playerctl","next"];       running: false }
-    Process { id: pcPrev; command: ["playerctl","previous"];   running: false }
+    Process { id: pcPlay; command: ["playerctl","--player=spotify","play-pause"]; running: false }
+    Process { id: pcNext; command: ["playerctl","--player=spotify","next"];       running: false }
+    Process { id: pcPrev; command: ["playerctl","--player=spotify","previous"];   running: false }
     Timer { interval:1000; running:true; repeat:true; onTriggered: playerctlMeta.running=true }
 
     property string currentUser: "user"

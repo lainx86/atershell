@@ -14,7 +14,7 @@ Item {
     // Ne capte aucun événement
     enabled:         false
 
-    // Scanlines via Canvas (plus léger qu'un Repeater de rectangles)
+                                                     // Scanlines via Canvas (plus léger qu'un Repeater de rectangles)
     Canvas {
         id:           cv
         anchors.fill: parent
