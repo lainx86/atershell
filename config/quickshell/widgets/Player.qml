@@ -19,6 +19,7 @@ Item {
     property bool   mpPlaying:  false
     property real   mpPosition: 0
     property real   mpLength:   341
+    property var    lyrics: null
 
     signal playPause
     signal nextTrack
@@ -578,6 +579,64 @@ Item {
                     }
 
                     Item { width: 1; height: 2 }
+                }
+
+                Item {
+                    width: pw
+                    height: visible ? s(180) : 0
+                    visible: root.lyrics !== null && root.lyrics.status !== "idle"
+
+                    Rectangle {
+                        width: parent.width; height: 1
+                        color: Settings.lnm
+                    }
+                    Text {
+                        anchors { top: parent.top; left: parent.left; topMargin: s(10); leftMargin: s(12) }
+                        text: "LYRICS / LRCLIB"
+                        font.family: "Share Tech Mono"; font.pixelSize: s(8)
+                        color: Settings.fg
+                    }
+                    ListView {
+                        id: lyricsList
+                        anchors { fill: parent; topMargin: s(30); bottomMargin: s(10); leftMargin: s(12); rightMargin: s(12) }
+                        clip: true
+                        spacing: s(8)
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: root.lyrics ? root.lyrics.lines : []
+                        currentIndex: root.lyrics ? root.lyrics.currentIndex : -1
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0)
+                                positionViewAtIndex(currentIndex, ListView.Center)
+                        }
+                        onModelChanged: {
+                            positionViewAtBeginning()
+                            Qt.callLater(function() {
+                                if (lyricsList.currentIndex >= 0)
+                                    lyricsList.positionViewAtIndex(lyricsList.currentIndex, ListView.Center)
+                            })
+                        }
+                        delegate: Text {
+                            required property var modelData
+                            required property int index
+                            width: lyricsList.width
+                            text: modelData.text
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            font.family: "Share Tech Mono"; font.pixelSize: s(12)
+                            color: Settings.fg
+                            opacity: !root.lyrics || !root.lyrics.synced || index === lyricsList.currentIndex ? 1 : 0.45
+                            font.bold: index === lyricsList.currentIndex
+                        }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: root.lyrics !== null && root.lyrics.status !== "ready"
+                        text: !root.lyrics ? "" : root.lyrics.status === "loading" ? "Loading lyrics..."
+                            : root.lyrics.status === "error" ? "Lyrics temporarily unavailable" : "No lyrics available"
+                        font.family: "Share Tech Mono"; font.pixelSize: s(10)
+                        color: Settings.fg
+                        opacity: 0.65
+                    }
                 }
 
                 // ── STATUS BAR ──

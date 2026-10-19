@@ -29,29 +29,51 @@ ShellRoot {
     property bool   playerVisible: false
     property bool   playerOnTop:   false
     property bool   companionVisible: Settings.companionsEnabled
-    property string mpTitle:    "END OF EVANGELION"
-    property string mpArtist:   "NEON GENESIS // ANNO"
+    property string mpTitle:    ""
+    property string mpArtist:   ""
+    property string mpAlbum:    ""
     property string mpCoverUrl: ""
     property bool   mpPlaying:  false
     property real   mpPosition: 0
-    property real   mpLength:   341
+    property real   mpLength:   0
+
+    Lyrics {
+        id: spotifyLyrics
+        title: root.mpTitle
+        artist: root.mpArtist
+        album: root.mpAlbum
+        duration: root.mpLength
+        position: root.mpPosition
+    }
 
     Process {
         id: playerctlMeta
         command: ["playerctl","--player=spotify","metadata","--format",
-                  "{{title}}|{{artist}}|{{mpris:artUrl}}|{{status}}|{{position}}|{{mpris:length}}"]
+                  "{{title}}|{{artist}}|{{mpris:artUrl}}|{{status}}|{{position}}|{{mpris:length}}|{{album}}"]
         running: false
         stdout: SplitParser {
             onRead: data => {
                 var p = data.trim().split("|")
                 if (p.length >= 4) {
-                    if (p[0]) root.mpTitle    = p[0]
-                    if (p[1]) root.mpArtist   = p[1]
+                    root.mpTitle = p[0]
+                    root.mpArtist = p[1]
                     root.mpCoverUrl = p[2] || ""
                     root.mpPlaying  = (p[3] === "Playing")
                     root.mpPosition = parseFloat(p[4] || "0") / 1000000
-                    root.mpLength   = Math.max(1, parseFloat(p[5] || "341000000") / 1000000)
+                    root.mpLength = Math.max(0, parseFloat(p[5] || "0") / 1000000)
+                    root.mpAlbum = p[6] || ""
                 }
+            }
+        }
+        onExited: (exitCode) => {
+            if (exitCode !== 0) {
+                root.mpTitle = ""
+                root.mpArtist = ""
+                root.mpAlbum = ""
+                root.mpCoverUrl = ""
+                root.mpPlaying = false
+                root.mpPosition = 0
+                root.mpLength = 0
             }
         }
     }
@@ -156,6 +178,7 @@ ShellRoot {
             Player{id:playerItem;anchors.fill:parent
                 mpTitle:root.mpTitle;mpArtist:root.mpArtist;mpCoverUrl:root.mpCoverUrl
                 mpPlaying:root.mpPlaying;mpPosition:root.mpPosition;mpLength:root.mpLength
+                lyrics:spotifyLyrics
                 onPlayPause:pcPlay.running=true;onNextTrack:pcNext.running=true;onPrevTrack:pcPrev.running=true}
             Connections{target:root;function onPlayerVisibleChanged(){playerItem.toggleVisible()}}
         }

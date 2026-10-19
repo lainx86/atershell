@@ -86,6 +86,13 @@ When you focus a sub-menu, the whole cross slides ("pulls the tablecloth") to br
 
 ## Customization
 
+The Spotify player includes lyrics from [LRCLIB](https://lrclib.net). Track title,
+artist, album, and duration are sent to LRCLIB once when the track changes.
+Timed lyrics follow playback and seeking; plain lyrics can be scrolled manually.
+Lyrics availability depends on LRCLIB and an internet connection.
+
+Run the lyrics parser checks with `QT_QPA_PLATFORM=offscreen qmltestrunner -input tests/tst_Lyrics.qml`.
+
 Personal overrides go in `~/.config/hypr/user.lua` - this file is **never** overwritten by updates.
 
 Example:
