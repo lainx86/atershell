@@ -6,22 +6,23 @@ valid_workspace_id() {
 }
 
 show_status() {
-    local id="$1"
-    local active_id workspaces
+    python3 - "$1" <<'PY'
+import json
+import subprocess
+import sys
 
-    active_id="$(hyprctl activeworkspace 2>/dev/null | awk '$1 == "workspace" && $2 == "ID" { print $3; exit }')"
-    workspaces="$(hyprctl workspaces 2>/dev/null)"
+try:
+    active = json.loads(subprocess.check_output(["hyprctl", "-j", "activeworkspace"]))
+    workspaces = json.loads(subprocess.check_output(["hyprctl", "-j", "workspaces"]))
+except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
+    print(f"workspace status: {error}", file=sys.stderr)
+    sys.exit(1)
 
-    if ! awk -v target="$id" '
-        $1 == "workspace" && $2 == "ID" && $3 == target { found = 1 }
-        END { exit found ? 0 : 1 }
-    ' <<<"$workspaces"; then
-        printf '{"text":"","class":"hidden"}\n'
-    elif [[ "$active_id" == "$id" ]]; then
-        printf '{"text":"%s","class":"active"}\n' "$id"
-    else
-        printf '{"text":"%s","class":"inactive"}\n' "$id"
-    fi
+workspace_id = int(sys.argv[1])
+exists = any(workspace["id"] == workspace_id for workspace in workspaces)
+state = "hidden" if not exists else "active" if active["id"] == workspace_id else "inactive"
+print(json.dumps({"text": str(workspace_id) if exists else "", "class": state}))
+PY
 }
 
 case "${1:-}" in
