@@ -3,141 +3,129 @@
   font-family: "Share Tech Mono", monospace;
   font-size: 11px;
   border: none;
-  border-radius: 0;
   padding: 0;
   margin: 0;
 }
 
 window#waybar {
-  background: rgba(11, 10, 9, 0.92);
-  border-bottom: 1px solid rgba(200, 184, 154, 0.15);
-  color: #c8b89a;
+  background: transparent;
+  color: #e6e0d4;
 }
 
-/* WORKSPACES */
+#workspace-strip,
+#island,
+#system-strip {
+  background: rgba(16, 17, 18, 0.97);
+  border: 1px solid rgba(231, 233, 237, 0.20);
+  border-radius: 15px;
+  padding: 0 5px;
+}
+
 #custom-workspace {
-  padding: 0 8px;
-  color: rgba(200, 184, 154, 0.3);
-  border-bottom: 2px solid transparent;
-  transition: all 0.15s;
+  min-width: 18px;
+  padding: 0 2px;
+  margin: 3px 1px;
+  border-radius: 9px;
+  color: #b8b9bd;
 }
 
 #custom-workspace.active {
-  color: #c8b89a;
-  border-bottom: 2px solid #c8b89a;
+  color: #101112;
+  background: #b7d0ee;
 }
 
-#custom-workspace:hover {
-  color: rgba(200, 184, 154, 0.7);
-  background: rgba(200, 184, 154, 0.05);
+#custom-workspace.inactive:hover {
+  color: #f5f3ee;
+  background: #35373a;
 }
 
 #custom-workspace.hidden {
   min-width: 0;
   padding: 0;
-  border-bottom: 0;
+  margin: 0;
 }
 
-/* WINDOW TITLE */
 #window {
-  color: rgba(200, 184, 154, 0.4);
-  padding: 0 12px;
-  letter-spacing: 1px;
+  color: #b8b9bd;
+  padding: 0 9px;
 }
 
-/* TICKER CENTRE */
-#custom-ticker {
-  color: rgba(200, 184, 154, 0.2);
-  letter-spacing: 2px;
-  font-size: 9px;
+window#waybar.empty #window {
+  padding: 0;
 }
 
-/* MODULES DROITE */
+#clock {
+  min-width: 100px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #f5f3ee;
+}
+
+#custom-island-launcher,
+#custom-island-controls,
+#custom-island-music {
+  min-width: 23px;
+  margin: 3px 1px;
+  border-radius: 9px;
+  font-family: sans-serif;
+  font-size: 13px;
+}
+
+#custom-island-launcher:hover,
+#custom-island-controls:hover,
+#custom-island-music:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#custom-pomodoro:hover,
+#custom-idle-inhibit:hover,
+#custom-companion:hover,
+#custom-power:hover {
+  color: #f5f3ee;
+  background: #35373a;
+}
+
 #cpu,
 #battery,
 #backlight,
 #memory,
 #network,
 #pulseaudio,
-#clock,
 #custom-pomodoro,
 #custom-idle-inhibit,
 #custom-companion,
 #custom-power {
-  padding: 0 10px;
-  color: rgba(200, 184, 154, 0.5);
-  border-left: 1px solid rgba(200, 184, 154, 0.08);
-  letter-spacing: 1px;
-}
-
-#clock {
-  color: #c8b89a;
-  letter-spacing: 2px;
+  padding: 0 6px;
+  margin: 3px 0;
+  border-radius: 9px;
+  color: #b8b9bd;
 }
 
 #cpu {
-  color: #c87060;
+  color: #e5a797;
 }
 
 #memory {
-  color: #6090c8;
+  color: #b7d0ee;
 }
 
-#battery {
-  color: #c8a860;
-}
-
-#backlight {
-  color: #d6b35f;
+#battery,
+#backlight,
+#pulseaudio {
+  color: #e3ce9f;
 }
 
 #network {
-  color: #60a880;
+  color: #a2d2b4;
 }
 
-#pulseaudio {
-  color: #c8a860;
-}
-
-#custom-pomodoro {
-  color: rgba(200, 184, 154, 0.6);
-  letter-spacing: 2px;
-}
-
-#custom-idle-inhibit {
-  color: rgba(200, 184, 154, 0.45);
-}
-
-#custom-idle-inhibit.active {
-  color: #c8b89a;
-  background: rgba(200, 184, 154, 0.08);
-}
-
-#custom-idle-inhibit:hover {
-  color: #c8b89a;
-  background: rgba(200, 184, 154, 0.05);
-}
-
-#custom-companion {
-  color: rgba(200, 184, 154, 0.45);
-}
-
+#custom-idle-inhibit.active,
 #custom-companion.active {
-  color: #c8b89a;
-  background: rgba(200, 184, 154, 0.08);
-}
-
-#custom-companion:hover {
-  color: #c8b89a;
-  background: rgba(200, 184, 154, 0.05);
+  color: #b7d0ee;
+  background: #262e38;
 }
 
 #custom-power {
-  color: rgba(200, 96, 96, 0.5);
-  padding: 0 14px;
-}
-
-#custom-power:hover {
-  color: #c87060;
-  background: rgba(200, 96, 96, 0.08);
+  color: #e5a797;
+  padding: 0 8px;
 }

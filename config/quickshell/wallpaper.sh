@@ -1,3 +1,2 @@
-#!/bin/bash
-pgrep -f "WallpaperPicker.qml" && exit 0
-UNIT3_WALLPAPER_FAST=1 QT_MEDIA_BACKEND=ffmpeg qs -p ~/.config/quickshell/widgets/WallpaperPicker.qml
+#!/usr/bin/env bash
+exec qs -p "${XDG_CONFIG_HOME:-$HOME/.config}/atershell" ipc call island toggle wallpaper

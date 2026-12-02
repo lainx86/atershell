@@ -1,12 +1,8 @@
-Menu 1.0 Menu.qml
 Player 1.0 Player.qml
 Lyrics 1.0 Lyrics.qml
 Companions 1.0 Companions.qml
 Lockscreen 1.0 Lockscreen.qml
 Notifications 1.0 Notifications.qml
 VolumeBar 1.0 VolumeBar.qml
-VolumePopup 1.0 VolumePopup.qml
 BrightnessBar 1.0 BrightnessBar.qml
-BrightnessPopup 1.0 BrightnessPopup.qml
 AudioVisualizer 1.0 AudioVisualizer.qml
-ControlCenter 1.0 ControlCenter.qml

@@ -92,7 +92,7 @@ send_battery_notification() {
             ;;
     esac
 
-    notify-send -a "Unit-3 Battery" -u "$urgency" -t "$timeout" -i "$icon" "$title" "$body"
+    notify-send -a "Atershell Battery" -u "$urgency" -t "$timeout" -i "$icon" "$title" "$body"
 }
 
 while true; do

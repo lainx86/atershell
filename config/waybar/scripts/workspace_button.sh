@@ -19,8 +19,8 @@ except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as error:
     sys.exit(1)
 
 workspace_id = int(sys.argv[1])
-exists = any(workspace["id"] == workspace_id for workspace in workspaces)
-state = "hidden" if not exists else "active" if active["id"] == workspace_id else "inactive"
+exists = any(workspace.get("id") == workspace_id for workspace in workspaces)
+state = "hidden" if not exists else "active" if active.get("id") == workspace_id else "inactive"
 print(json.dumps({"text": str(workspace_id) if exists else "", "class": state}))
 PY
 }

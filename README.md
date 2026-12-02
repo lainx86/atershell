@@ -1,9 +1,9 @@
 > [!NOTE]
 > This configuration uses Hyprland's Lua API and requires Hyprland v0.55 or newer.
 
-# Unit-3
+# Atershell
 
-Hyprland + Quickshell + Waybar rice for Arch Linux, with a NieR:Automata aesthetic.
+A Hyprland and Quickshell desktop configuration for Arch Linux, with a dynamic island for app search, wallpaper selection, and system controls.
 
 
 ## Support
@@ -20,71 +20,38 @@ https://github.com/user-attachments/assets/f3366b70-cfa0-46ef-b4f5-e461546364e2
 ## Quick install
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/samyns/Unit-3/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/lainx86/atershell/main/install.sh)
 ```
 or
 ```
-curl -fsSL https://raw.githubusercontent.com/samyns/Unit-3/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/lainx86/atershell/main/install.sh | bash
 ```
 
 ## What's included
 
 - **Window manager**: Hyprland with custom keybinds (QWERTY layout)
-- **Shell/widgets**: Quickshell with custom QML widgets (menu, lockscreen, wallpaper picker, notifications, player)
-- **Bar**: Waybar
+- **Shell/widgets**: Quickshell with a custom lockscreen, audio visualizer, and companion.
+- **Bar**: Atershell, adapted from [impasto](https://github.com/andreumassanet/impasto), provides the dynamic island, app launcher, wallpaper picker, and notifications. The old Waybar is not started.
 - **Terminal**: Kitty
 - **Theme**: NieR-inspired with custom video transitions
 
 ## Control Center
 
-A NieR:Automata-style radial menu accessible via `SUPER + Tab`. The interface is built around a cross of four sub-menus orbiting a central node, with full keyboard navigation.
+Press `SUPER + Tab` or click the island clock to open Controls. Press the
+shortcut again or use `Esc` to close it.
 
-> [!NOTE]
-> The Control Center runs as a separate Quickshell instance and exposes an IPC target named `ctrl`. It can also be toggled from anywhere via `qs ipc call ctrl toggle`.
-
-https://github-production-user-asset-6210df.s3.amazonaws.com/102748858/590523311-2ce7dc52-bffb-43b9-acf0-cfcdc42aadb8.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20260511%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260511T144937Z&X-Amz-Expires=300&X-Amz-Signature=e8595addcfe5bcf43b9f9265de0280b5788952a0f8cdea90e6aa9b2547a7b054&X-Amz-SignedHeaders=host&response-content-type=video%2Fmp4
-
-### Features
-
-- **Connexion** — Wi-Fi & Bluetooth
-  - Toggle radio on/off
-  - Scan and connect to Wi-Fi networks with an inline password prompt (no external GUI)
-  - List paired Bluetooth devices with connect/disconnect, pair, unpair, and live scan for new devices
-- **Audio** — Output & Volume
-  - Switch between PipeWire/PulseAudio sinks on the fly
-  - Interactive volume slider (click to set, scroll to adjust, right-click to mute)
-- **Quickshare** — Send & Receive (KDE Connect)
-  - Pick files via a floating Yazi instance and send to paired devices
-  - Pair/unpair devices directly from the panel, with a refresh button for discovery
-  - Falls back to a clear "Install KDE Connect" prompt if missing
-- **Notifications** — History & DND
-  - Live history fed by the Quickshell notification daemon (no `mako`/`dunst` needed)
-  - Click a notification once to expand (body, urgency, category, app, actions), click again to invoke the source app
-  - Do Not Disturb toggle silences popups while preserving history
-  - Pinned "Clear All" button
-
-### Navigation
-
-The menu uses three focus levels:
-
-- **L1 — Overview**: navigate between the four slots and the center node
-- **L3 — Settings**: focus inside a sub-menu (sub-item + first action are focused simultaneously)
-
-| Key | Action |
-|---|---|
-| `W` / `↑` | Move up (or scroll up in lists) |
-| `A` / `←` | Move left (or scroll left in actions) |
-| `S` / `↓` | Move down (or scroll down in lists) |
-| `D` / `→` | Move right (or scroll right in actions) |
-| `Enter` / `Space` | Activate focused action (or expand a notification) |
-| `Esc` | Back to center (or close menu) |
-
-**From the center node**, pressing any direction enters the corresponding sub-menu directly (no double-press). **From a slot**, pressing the same direction enters its settings; pressing the opposite direction returns to center.
-
-When you focus a sub-menu, the whole cross slides ("pulls the tablecloth") to bring the focused panel closer to the center, while the other slots dim but stay visible.
-
+- **Wi-Fi and Bluetooth**: open each tile for network selection or device pairing.
+- **Audio**: change volume on the slider or expand it to choose an output.
+- **Display**: choose Extend or Mirror when an external monitor is connected.
+- **Quickshare**: send or receive files by QR code or link. The default is LAN;
+  the optional internet tunnel uses `cloudflared`.
+- **Notifications**: see history and use the Focus tile to toggle Do Not Disturb.
 
 ## Customization
+
+The app launcher, wallpaper, display mode, Quickshare, and Always on helpers
+live in `config/atershell/scripts/`. The installer keeps `qshare` as the
+command-line name for Quickshare.
 
 The Spotify player includes lyrics from [LRCLIB](https://lrclib.net). Track title,
 artist, album, and duration are sent to LRCLIB once when the track changes.
@@ -107,13 +74,12 @@ hl.bind("SUPER + G", hl.dsp.exec_cmd("firefox"))
 
 | Key | Action |
 |-----|--------|
-| `SUPER` (tap) | Open app menu |
+| `SUPER` (tap) | Toggle app launcher in the Dynamic Island |
 | `SUPER + L` | Lockscreen |
 | `SUPER + T` | Terminal (kitty) |
-| `SUPER + B` | Browser (Firefox) |
+| `SUPER + B` | Browser (Blanc; requires `blanc.desktop`) |
 | `SUPER + E` | File manager (Thunar) |
-| `SUPER + Return` | Toggle Quickshell player |
-| `SUPER + P` | Wallpaper picker |
+| `SUPER + P` | Wallpaper picker in the Dynamic Island |
 | `SUPER + Q` | Close window |
 | `SUPER + F` | Fullscreen |
 | `ALT + Tab` | Cycle windows |
@@ -131,17 +97,15 @@ Inspired by [caelestia-dots/shell](https://github.com/caelestia-dots/shell).
 Inspired by https://github.com/flickowoa/dotfiles.git 
 ## License
 
-MIT
+The original [Unit-3](https://github.com/samyns/Unit-3) configuration is MIT. The [Atershell bar and island](config/atershell/UPSTREAM.md), adapted from impasto, are GPL-3.0.
 EOF
 
 ## Star History
 
-[![oosmetrics](https://api.oosmetrics.com/api/v1/badge/achievement/e4d18ba3-961a-444a-99fb-aff540f61553.svg)](https://oosmetrics.com/repo/samyns/Unit-3)
-
-<a href="https://www.star-history.com/?repos=samyns%2FUnit-3&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=lainx86%2Fatershell&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=samyns/Unit-3&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=samyns/Unit-3&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=samyns/Unit-3&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=lainx86/atershell&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=lainx86/atershell&type=date&legend=top-left" />
+   <img alt="Atershell star history" src="https://api.star-history.com/chart?repos=lainx86/atershell&type=date&legend=top-left" />
  </picture>
 </a>

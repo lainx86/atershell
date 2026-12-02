@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════
-#   Unit-3 installer — Hyprland + Quickshell + Waybar rice
-#   Usage: bash <(curl -fsSL https://raw.githubusercontent.com/samyns/Unit-3/main/install.sh)
+#   Atershell installer — Hyprland + Quickshell rice
+#   Usage: bash <(curl -fsSL https://raw.githubusercontent.com/lainx86/atershell/main/install.sh)
 # ═══════════════════════════════════════════════════════════════════
 set -euo pipefail
 
 # ─── Configuration ──────────────────────────────────────────────────
-readonly REPO_URL="https://github.com/samyns/Unit-3.git"
+readonly REPO_URL="https://github.com/lainx86/atershell.git"
 readonly REPO_BRANCH="${UNIT3_BRANCH:-main}"
-readonly CLONE_DIR="${TMPDIR:-/tmp}/Unit-3-install-$$"
+readonly CLONE_DIR="${TMPDIR:-/tmp}/atershell-install-$$"
 BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)"
 readonly BACKUP_DIR
 readonly CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -50,7 +50,7 @@ EOF
 done
 
 # Folders managed by this installer (touched in $CONFIG_HOME)
-readonly MANAGED_DIRS=(hypr quickshell waybar kitty dunst)
+readonly MANAGED_DIRS=(hypr quickshell atershell waybar kitty dunst)
 
 # Temp dir used to stash preserved user files during install
 PRESERVED_STASH=""
@@ -116,7 +116,7 @@ collect_choices() {
     BACKUP_OLD=true;          ask_yn "Backup existing configs to $BACKUP_DIR?" y || BACKUP_OLD=false
     INSTALL_AUR=true;         ask_yn "Install AUR packages (quickshell-git, awww)? Highly recommended." y || INSTALL_AUR=false
     INSTALL_WALLPAPERS=true;  ask_yn "Install default wallpapers to ~/Pictures/wallpapers?" y || INSTALL_WALLPAPERS=false
-    INSTALL_BASHRC=true;      ask_yn "Install Unit-3 .bashrc (welcome banner + NieR prompt)?" y || INSTALL_BASHRC=false
+    INSTALL_BASHRC=true;      ask_yn "Install Atershell's .bashrc (welcome banner + NieR prompt)?" y || INSTALL_BASHRC=false
     ENABLE_SERVICES=true;     ask_yn "Enable system services (NetworkManager, pipewire)?" y || ENABLE_SERVICES=false
 
     if $VM_GL_TWEAKS; then
@@ -150,7 +150,7 @@ bootstrap_aur_helper() {
 
 # ─── Clone ──────────────────────────────────────────────────────────
 clone_repo() {
-    log "Cloning Unit-3 ($REPO_BRANCH)…"
+    log "Cloning Atershell ($REPO_BRANCH)…"
     git clone --depth=1 --branch "$REPO_BRANCH" "$REPO_URL" "$CLONE_DIR"
 }
 
@@ -284,7 +284,7 @@ deploy_configs() {
 
     # 4. Make all .sh / .py executable.
     log "Setting executable bits on scripts…"
-    find "$CONFIG_HOME/hypr" "$CONFIG_HOME/quickshell" "$CONFIG_HOME/waybar" \
+    find "$CONFIG_HOME/hypr" "$CONFIG_HOME/quickshell" "$CONFIG_HOME/atershell" "$CONFIG_HOME/waybar" \
         -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} + 2>/dev/null || true
 
     # 5. Create the user override file if it still doesn't exist
@@ -394,13 +394,13 @@ deploy_shell_config() {
         fi
     fi
 
-    log "Installing Unit-3 .bashrc (welcome banner enabled)…"
+    log "Installing Atershell's .bashrc (welcome banner enabled)…"
     cp "$bashrc_src" "$bashrc_dest"
 
     # Create empty user override if missing
     if [[ ! -f "$HOME/.bashrc.local" ]]; then
         cat > "$HOME/.bashrc.local" <<'OVR'
-# Unit-3 user overrides — never touched by updates.
+# Atershell user overrides — never touched by updates.
 # Put your personal aliases, functions, exports here.
 #
 # Examples:
@@ -435,11 +435,11 @@ enable_services() {
 
 # ─── qshare CLI symlink ────────────────────────────────────────────
 deploy_qshare_symlink() {
-    local script="$CONFIG_HOME/quickshell/scripts/qshare.py"
+    local script="$CONFIG_HOME/atershell/scripts/quickshare.py"
     local link="$HOME/.local/bin/qshare"
 
     if [[ ! -f "$script" ]]; then
-        warn "qshare.py not found in quickshell/scripts/, skipping symlink."
+        warn "Quickshare script not found at $script, skipping symlink."
         return
     fi
 
@@ -480,7 +480,7 @@ finalize() {
     fi
     echo
     echo "  ${C_BOLD}Docs & support:${C_RESET}"
-    echo "    https://github.com/samyns/Unit-3#readme"
+    echo "    https://github.com/lainx86/atershell#readme"
     echo
 }
 

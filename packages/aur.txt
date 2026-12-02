@@ -6,3 +6,6 @@ awww
 
 # Used by Quickshell lockscreen for PAM password verification
 pamtester
+
+# Application icons used by the impasto island
+whitesur-icon-theme

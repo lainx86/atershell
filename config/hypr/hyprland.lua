@@ -14,11 +14,11 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("pkill mako")
     hl.exec_cmd("pkill swaync")
     hl.exec_cmd("awww-daemon")
-    hl.exec_cmd("sleep 1 && ~/.config/quickshell/scripts/display_mode.sh restore && ~/.config/quickshell/setwallpaper.sh restore")
+    hl.exec_cmd([[sleep 1 && "${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/display-mode.sh" restore && "${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/apply-wallpaper.sh" restore]])
     hl.exec_cmd("pgrep -x hypridle >/dev/null || hypridle")
     hl.exec_cmd("~/.config/quickshell/lock.sh")
     hl.exec_cmd("udiskie")
-    hl.exec_cmd("/usr/bin/waybar")
+    hl.exec_cmd("qs -n -d -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\"")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd("~/.config/quickshell/wave-check.sh")
     hl.exec_cmd("~/.config/quickshell/scripts/battery-watch.sh")
@@ -27,19 +27,8 @@ hl.on("hyprland.start", function()
 end)
 
 hl.on("monitor.added", function()
-    hl.exec_cmd("sleep 1 && ~/.config/quickshell/scripts/display_mode.sh restore && ~/.config/quickshell/setwallpaper.sh restore")
+    hl.exec_cmd([[sleep 1 && "${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/display-mode.sh" restore && "${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/apply-wallpaper.sh" restore]])
 end)
-
--- Waybar 0.15 uses legacy workspace dispatchers that are incompatible with
--- Hyprland's Lua provider. Refresh the custom workspace buttons on changes.
-local function refresh_waybar_workspaces()
-    hl.exec_cmd("pkill -RTMIN+9 waybar")
-end
-
-hl.on("workspace.active", refresh_waybar_workspaces)
-hl.on("workspace.created", refresh_waybar_workspaces)
-hl.on("workspace.removed", refresh_waybar_workspaces)
-hl.on("workspace.move_to_monitor", refresh_waybar_workspaces)
 
 -- Environment
 hl.env("PATH", "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin")
@@ -61,15 +50,15 @@ hl.config({
         gaps_out = 8,
         border_size = 1,
         col = {
-            active_border = "rgba(c8b89aee)",
-            inactive_border = "rgba(1a1814aa)",
+            active_border = "rgba(668bc9ff)",
+            inactive_border = "rgba(344765ff)",
         },
         layout = "dwindle",
     },
     decoration = {
         rounding = 0,
         blur = {
-            enabled = false,
+            enabled = true,
         },
         shadow = {
             enabled = false,
@@ -100,7 +89,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "niercur
 -- Quickshell and application window rules
 hl.window_rule({ match = { class = "^(quickshell)$" }, float = true })
 hl.window_rule({ match = { class = "^(quickshell)$" }, pin = true })
-hl.window_rule({ match = { class = "^(quickshell)$" }, no_blur = true })
+hl.window_rule({ match = { class = "negative:^(kitty)$" }, no_blur = true })
 hl.window_rule({ match = { class = "^(quickshell)$" }, no_shadow = true })
 hl.window_rule({ match = { class = "^(Spotify)$" }, workspace = "special:spotify" })
 hl.window_rule({ match = { class = "^(Spotify)$" }, fullscreen = true })
@@ -109,19 +98,19 @@ hl.window_rule({ match = { class = "^(qs-yazi-picker)$" }, size = { 900, 600 } }
 hl.window_rule({ match = { class = "^(qs-yazi-picker)$" }, center = true })
 
 -- Launcher and Quickshell
-hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("echo t >> /tmp/qs-menu"), { release = true })
-hl.bind("SUPER + Tab", hl.dsp.exec_cmd("~/.config/quickshell/ctrl.sh"))
+hl.bind("SUPER + Super_L", hl.dsp.exec_cmd("qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\" ipc call island toggle apps"),
+    { release = true, description = "Toggle notch app launcher" })
+hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\" ipc call island toggle controls"),
+    { description = "Toggle Dynamic Island controls" })
 hl.bind("SUPER + L", hl.dsp.exec_cmd("~/.config/quickshell/lock.sh"), { release = true })
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("echo t >> /tmp/qs-toggle"))
-hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("echo t >> /tmp/qs-front"))
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("~/.config/quickshell/scripts/visualizer_toggle.sh toggle"))
 
 -- Applications
 hl.bind("SUPER + T", hl.dsp.exec_cmd("env LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe KITTY_GPU_DISABLED=1 /usr/bin/kitty"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd([[pgrep -x spotify >/dev/null && hyprctl dispatch 'hl.dsp.workspace.toggle_special("spotify")' || spotify]]))
-hl.bind("SUPER + R", hl.dsp.exec_cmd("pkill qs"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/quickshell\" kill"))
 hl.bind("SUPER + P", hl.dsp.exec_cmd("~/.config/quickshell/wallpaper.sh"))
-hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("gtk-launch blanc"))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
 
 -- Window management

@@ -85,7 +85,7 @@ ShellRoot {
                 id: spectrum
                 anchors.fill: parent
                 renderTarget: Canvas.Image
-                antialiasing: false
+                antialiasing: true
 
                 onPaint: {
                     var context = getContext("2d")
@@ -95,19 +95,27 @@ ShellRoot {
                     var gap = Math.max(1, Math.floor((width - barWidth * root.barCount) / (root.barCount - 1)))
                     var usedWidth = barWidth * root.barCount + gap * (root.barCount - 1)
                     var offset = Math.floor((width - usedWidth) / 2)
+                    var bottom = height - 4
 
-                    context.fillStyle = Qt.rgba(11 / 255, 10 / 255, 9 / 255, 0.16)
-                    context.fillRect(0, height - 2, width, 2)
+                    context.fillStyle = "#668bc9"
+                    context.beginPath()
 
                     for (var index = 0; index < root.barCount; index++) {
                         var level = root.levels[index] || 0
                         var barHeight = Math.max(2, Math.round(level * (height - 10)))
                         var x = offset + index * (barWidth + gap)
-                        var y = height - barHeight
+                        var y = bottom - barHeight
+                        var right = x + barWidth
+                        var radius = Math.min(barWidth, barHeight) / 2
 
-                        context.fillStyle = Qt.rgba(200 / 255, 184 / 255, 154 / 255, 0.84)
-                        context.fillRect(x, y, barWidth, barHeight)
+                        context.moveTo(x + radius, y)
+                        context.arcTo(right, y, right, bottom, radius)
+                        context.arcTo(right, bottom, x, bottom, radius)
+                        context.arcTo(x, bottom, x, y, radius)
+                        context.arcTo(x, y, right, y, radius)
+                        context.closePath()
                     }
+                    context.fill()
                 }
 
                 Connections {

@@ -4,9 +4,6 @@ hyprlock
 hypridle
 xdg-desktop-portal-hyprland
 
-# ─── Bar (Waybar) ──────────────────────────────────────
-waybar
-
 # ─── Quickshell runtime dependencies ───────────────────
 qt5-wayland
 qt6-wayland
@@ -49,7 +46,9 @@ udisks2
 networkmanager
 
 # ─── Fonts ─────────────────────────────────────────────
+inter-font
 ttf-jetbrains-mono
+ttf-jetbrains-mono-nerd
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji

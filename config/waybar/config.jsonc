@@ -2,36 +2,55 @@
   "layer": "top",
   "position": "top",
   "height": 28,
+  "margin-top": 6,
+  "margin-left": 8,
+  "margin-right": 8,
+  "fixed-center": true,
   "spacing": 0,
-  "modules-left": [
-    "custom/workspace#1",
-    "custom/workspace#2",
-    "custom/workspace#3",
-    "custom/workspace#4",
-    "custom/workspace#5",
-    "custom/workspace#6",
-    "custom/workspace#7",
-    "custom/workspace#8",
-    "custom/workspace#9",
-    "custom/workspace#10",
-    "hyprland/window"
-  ],
-  "modules-center": [
-    "custom/ticker"
-  ],
-  "modules-right": [
-    "custom/pomodoro",
-    "custom/idle-inhibit",
-    "custom/companion",
-    "cpu",
-    "battery",
-    "backlight",
-    "memory",
-    "network",
-    "pulseaudio",
-    "clock",
-    "custom/power"
-  ],
+  "modules-left": ["group/workspace-strip"],
+  "modules-center": ["group/island"],
+  "modules-right": ["group/system-strip"],
+
+  "group/workspace-strip": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/workspace#1",
+      "custom/workspace#2",
+      "custom/workspace#3",
+      "custom/workspace#4",
+      "custom/workspace#5",
+      "custom/workspace#6",
+      "custom/workspace#7",
+      "custom/workspace#8",
+      "custom/workspace#9",
+      "custom/workspace#10",
+      "hyprland/window"
+    ]
+  },
+
+  "group/island": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 200
+    },
+    "modules": ["clock", "custom/island-launcher", "custom/island-controls", "custom/island-music"]
+  },
+
+  "group/system-strip": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/pomodoro",
+      "custom/idle-inhibit",
+      "custom/companion",
+      "cpu",
+      "battery",
+      "backlight",
+      "memory",
+      "network",
+      "pulseaudio",
+      "custom/power"
+    ]
+  },
 
   // Waybar 0.15's native Hyprland workspace click uses legacy dispatch syntax.
   "custom/workspace#1": {
@@ -126,8 +145,9 @@
   },
 
   "hyprland/window": {
-    "format": "// {title}",
-    "max-length": 40
+    "format": "{title}",
+    "max-length": 20,
+    "tooltip-format": "{title}"
   },
 
   "cpu": {
@@ -144,8 +164,7 @@
   },
 
   "backlight": {
-    "format": "BRT {percent}%",
-    "on-click": "echo t >> /tmp/qs-brightness-popup"
+    "format": "BRT {percent}%"
   },
 
   "memory": {
@@ -157,13 +176,13 @@
     "format-wifi": "NET {essid}",
     "format-ethernet": "ETH {ifname}",
     "format-disconnected": "NET --",
+    "max-length": 16,
     "tooltip-format": "{ipaddr}"
   },
 
   "pulseaudio": {
     "format": "VOL {volume}%",
     "format-muted": "VOL --",
-    "on-click": "echo t >> /tmp/qs-volume-popup",
     "on-click-right": "pavucontrol"
   },
 
@@ -173,10 +192,22 @@
     "tooltip-format": "{:%A %d %B %Y}"
   },
 
-  "custom/ticker": {
-    "exec": "echo '接続中 // SCANNING // データ処理 // SYS:ACTIVE // NR-2B@ARCH // 全システム正常 // 起動完了 //'",
-    "interval": 60,
-    "format": "{}"
+  "custom/island-launcher": {
+    "format": "▦",
+    "tooltip-format": "App launcher",
+    "on-click": "qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\" ipc call island toggle apps"
+  },
+
+  "custom/island-controls": {
+    "format": "☷",
+    "tooltip-format": "Control Center",
+    "on-click": "qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\" ipc call island toggle controls"
+  },
+
+  "custom/island-music": {
+    "format": "♫",
+    "tooltip-format": "Spotify player",
+    "on-click": "qs -p \"${XDG_CONFIG_HOME:-$HOME/.config}/atershell\" ipc call island toggle media"
   },
 
   "custom/pomodoro": {
@@ -187,11 +218,11 @@
   },
 
   "custom/idle-inhibit": {
-    "exec": "~/.config/waybar/scripts/idle_inhibit.sh status",
+    "exec": "\"${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/keep-awake.sh\" status",
     "return-type": "json",
     "interval": 5,
     "signal": 8,
-    "on-click": "~/.config/waybar/scripts/idle_inhibit.sh toggle"
+    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/atershell/scripts/keep-awake.sh\" toggle"
   },
 
   "custom/companion": {

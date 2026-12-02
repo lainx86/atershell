@@ -27,7 +27,7 @@ esac
         mock.chmod(0o755)
         self.env = dict(os.environ, PATH=directory.name + os.pathsep + os.environ["PATH"],
                         UNIT3_TEST_ACTIVE='{"id":3}',
-                        UNIT3_TEST_WORKSPACES='[{"id":1},{"id":3},{"id":10},{"id":-98}]')
+                        UNIT3_TEST_WORKSPACES='[{"id":1},{"type":"special","name":"special:spotify"},{"id":3},{"id":10},{"id":-98}]')
 
     def run_script(self, *args):
         return subprocess.run(["bash", str(SCRIPT), *args], env=self.env,
@@ -46,6 +46,12 @@ esac
             with self.subTest(workspace=workspace):
                 self.assertEqual(self.run_script("status", workspace).returncode, 2)
                 self.assertEqual(self.run_script("activate", workspace).returncode, 2)
+
+    def test_active_workspace_without_numeric_id(self):
+        self.env["UNIT3_TEST_ACTIVE"] = '{"type":"special","name":"special:spotify"}'
+        result = self.run_script("status", "3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"text": "3", "class": "inactive"})
 
     def test_invalid_ipc_response_fails(self):
         self.env["UNIT3_TEST_WORKSPACES"] = "IPC unavailable"

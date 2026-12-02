@@ -146,7 +146,7 @@ ShellRoot {
                 {key:"mirror", label:(displayMode === "mirror" ? "✓ " : "  ") + "Mirror"}
             ]
         }
-        // Quickshare Send (qshare.py)
+        // Quickshare Send (quickshare.py)
         if (key === "left.send") {
             var acts4 = []
             acts4.push({key:"pick-file", label: pendingFilePath
@@ -164,7 +164,7 @@ ShellRoot {
             }
             return acts4
         }
-        // Quickshare Receive (qshare.py)
+        // Quickshare Receive (quickshare.py)
         if (key === "left.receive") {
             var acts5 = []
             var dirShort = qshareOutputDir.replace(home, "~")
@@ -397,7 +397,7 @@ ShellRoot {
     // ── Données système : Display ──
     property string displayMode: "single"
     property string displayExternal: ""
-    readonly property string displayModeScript: xdgConfigHome + "/quickshell/scripts/display_mode.sh"
+    readonly property string displayModeScript: xdgConfigHome + "/atershell/scripts/display-mode.sh"
 
     function displayCardStatus() {
         if (displayMode === "single") return "No external display"
@@ -429,7 +429,9 @@ ShellRoot {
     property var notifications: []     // [{id, summary, body, app, ts}]
     property int expandedNotifIdx: -1  // index de la notif expanded (-1 = aucune)
 
-    // Poll l'historique des notifs depuis le daemon Notifications.qml via IPC
+    // Poll the impasto notification backend via IPC.
+    readonly property var notificationIpc: ["qs", "-p", xdgConfigHome + "/atershell",
+                                              "ipc", "call", "notifs"]
     Timer {
         interval: 1500
         running: root.open && root.slot === "right"
@@ -442,7 +444,7 @@ ShellRoot {
     }
     Process {
         id: pollNotifsHistory
-        command: ["sh","-c","qs ipc call notifs getHistory 2>/dev/null"]
+        command: root.notificationIpc.concat(["getHistory"])
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
@@ -457,7 +459,7 @@ ShellRoot {
     }
     Process {
         id: pollNotifsDnd
-        command: ["sh","-c","qs ipc call notifs getDnd 2>/dev/null"]
+        command: root.notificationIpc.concat(["getDnd"])
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
@@ -474,7 +476,7 @@ ShellRoot {
 
     // Helpers : appellent l'IPC du daemon
     function dismissNotif(idx) {
-        notifActProc.command = ["sh","-c","qs ipc call notifs dismissAt " + idx]
+        notifActProc.command = root.notificationIpc.concat(["dismissAt", String(idx)])
         notifActProc.running = true
         // Refresh local immédiat (optimiste)
         var list = root.notifications.slice()
@@ -482,7 +484,7 @@ ShellRoot {
         root.notifications = list
     }
     function dismissAllNotifs() {
-        notifActProc.command = ["sh","-c","qs ipc call notifs clearAll"]
+        notifActProc.command = root.notificationIpc.concat(["clearAll"])
         notifActProc.running = true
         root.notifications = []
     }
@@ -491,12 +493,12 @@ ShellRoot {
         dismissNotif(idx)
     }
     function setDnd(state) {
-        notifActProc.command = ["sh","-c","qs ipc call notifs setDnd " + (state ? "true" : "false")]
+        notifActProc.command = root.notificationIpc.concat(["setDnd", String(state)])
         notifActProc.running = true
         dndEnabled = state
     }
 
-    // ── Données système : Quickshare (qshare.py) ──
+    // ── Données système : Quickshare (quickshare.py) ──
     property string pendingFilePath: ""   // chemin de fichier sélectionné, en attente d'envoi
 
     // ── État qshare ──
@@ -508,7 +510,7 @@ ShellRoot {
     property string qshareLabel:     ""     // ex. "envoi : photo.jpg" ou "réception → ~/Downloads"
     property string qshareLastTick:  ""     // dernier fichier transféré (pour feedback)
     property bool   qshareCancelled: false
-    readonly property string qshareScriptPath: xdgConfigHome + "/quickshell/scripts/qshare.py"
+    readonly property string qshareScriptPath: xdgConfigHome + "/atershell/scripts/quickshare.py"
     readonly property string qshareEventFile:  "/tmp/qshare-events"
     readonly property string qshareQrFile:     "/tmp/qshare-qr.png"
 
@@ -569,7 +571,7 @@ ShellRoot {
     }
 
     // ═══════════════════════════════════════════════════════════════════
-    //   qshare.py — process + event polling + lancement/arrêt
+    //   quickshare.py — process + event polling + lancement/arrêt
     // ═══════════════════════════════════════════════════════════════════
 
     function startQshare(mode, filePath) {
@@ -695,9 +697,9 @@ ShellRoot {
             "  mac=$(echo \"$line\" | awk '{print $2}'); " +
             "  name=$(echo \"$line\" | cut -d' ' -f3-); " +
             "  info=$(bluetoothctl info \"$mac\" 2>/dev/null); " +
-            "  conn=$(echo \"$info\" | grep -i 'Connected:' | awk '{print $2}'); " +
-            "  paired=$(echo \"$info\" | grep -i 'Paired:' | awk '{print $2}'); " +
-            "  trusted=$(echo \"$info\" | grep -i 'Trusted:' | awk '{print $2}'); " +
+            "  conn=$(echo \"$info\" | awk '$1 == \"Connected:\" {print $2; exit}'); " +
+            "  paired=$(echo \"$info\" | awk '$1 == \"Paired:\" {print $2; exit}'); " +
+            "  trusted=$(echo \"$info\" | awk '$1 == \"Trusted:\" {print $2; exit}'); " +
             "  echo \"$mac|$name|$conn|$paired|$trusted\"; " +
             "done"
         ]
@@ -897,7 +899,7 @@ ShellRoot {
                 cmd = "'" + displayModeScript + "' " + actionKey
             }
         }
-        // ── Quickshare Send (qshare.py) ──
+        // ── Quickshare Send (quickshare.py) ──
         else if (slotKey === "left" && subKey === "send") {
             if (actionKey === "pick-file") {
                 // Lance le terminal flottant avec yazi.
@@ -946,7 +948,7 @@ ShellRoot {
                 return
             }
         }
-        // ── Quickshare Receive (qshare.py) ──
+        // ── Quickshare Receive (quickshare.py) ──
         else if (slotKey === "left" && subKey === "receive") {
             if (actionKey === "toggle-tunnel") {
                 qshareTunnel = !qshareTunnel
